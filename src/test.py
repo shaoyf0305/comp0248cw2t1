@@ -5,11 +5,12 @@ import torch
 from torch.utils.data import DataLoader
 
 from dataloader import HandGesturePointCloudDataset, CLASS_NAMES
-from model import PointNetCls, PointNetLoss
+from model_baseline import PointNetCls, PointNetLoss
+from model_modified import PointNet2Cls
 
 
 @torch.no_grad()
-def evaluate(model, criterion, loader, device):
+def evaluate(model, criterion, loader, device, type):
     model.eval()
     total_loss = 0.0
     total_correct = 0
@@ -19,10 +20,16 @@ def evaluate(model, criterion, loader, device):
     per_class_total = torch.zeros(len(CLASS_NAMES), dtype=torch.long)
 
     for points, labels in loader:
-        points = points.to(device).transpose(2, 1)
+        points = points.to(device)
         labels = labels.to(device)
 
-        logits, trans_feat = model(points)
+        if type == "baseline":
+            points = points.transpose(2, 1)
+            logits, trans_feat = model(points)
+        else:
+            logits = model(points)
+            trans_feat = None
+
         loss = criterion(logits, labels, trans_feat)
 
         total_loss += loss.item() * labels.size(0)
@@ -85,11 +92,14 @@ def main():
         pin_memory=(device.type == "cuda"),
     )
 
-    model = PointNetCls(k=len(CLASS_NAMES), feature_transform=feature_transform, channel=3).to(device)
+    if args.model == 'modified':
+        model = PointNet2Cls(num_classes=10)
+    else:
+        model = PointNetCls(k=len(CLASS_NAMES), feature_transform=args.feature_transform, channel=3).to(device)    
     model.load_state_dict(ckpt["model_state_dict"])
     criterion = PointNetLoss()
 
-    metrics = evaluate(model, criterion, loader, device)
+    metrics = evaluate(model, criterion, loader, device, args.model)
     print(json.dumps(metrics, indent=2))
 
 

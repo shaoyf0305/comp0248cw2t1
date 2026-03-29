@@ -32,6 +32,27 @@ python src/train.py \
   --feature_transform
 ```
 
+```bash
+python src/train.py \
+  --root_dir dataset \
+  --save_dir runs/task1_pointnet2 \
+  --epochs 50 \
+  --batch_size 16 \
+  --num_points 1024 \
+  --model modified
+```
+
+```bash
+python src/train.py \
+  --root_dir dataset \
+  --save_dir runs/task1_pointnet2 \
+  --epochs 100 \
+  --batch_size 16 \
+  --num_points 1024 \
+  --model modified \
+  --resume runs/task1_pointnet2/last_model.pth
+  ```
+  
 ## Evaluate
 ```bash
 python src/test.py \

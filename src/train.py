@@ -1,6 +1,5 @@
 import argparse
 import json
-import os
 import random
 import time
 from pathlib import Path
@@ -10,7 +9,8 @@ import torch
 from torch.utils.data import DataLoader
 
 from dataloader import HandGesturePointCloudDataset, CLASS_NAMES
-from model import PointNetCls, PointNetLoss
+from model_baseline import PointNetCls, PointNetLoss
+from model_modified import PointNet2Cls
 
 
 def set_seed(seed: int):
@@ -24,13 +24,8 @@ def count_parameters(model: torch.nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 
-def accuracy_from_logits(logits: torch.Tensor, labels: torch.Tensor) -> float:
-    pred = logits.argmax(dim=1)
-    return (pred == labels).float().mean().item()
-
-
 @torch.no_grad()
-def evaluate(model, criterion, loader, device):
+def evaluate(model, criterion, loader, device, model_type):
     model.eval()
     total_loss = 0.0
     total_correct = 0
@@ -40,11 +35,18 @@ def evaluate(model, criterion, loader, device):
     per_class_total = torch.zeros(len(CLASS_NAMES), dtype=torch.long)
 
     for points, labels in loader:
-        points = points.to(device)            # (B, N, 3)
-        labels = labels.to(device)            # (B,)
-        points = points.transpose(2, 1)       # (B, 3, N)
+        points = points.to(device)
+        labels = labels.to(device)
 
-        logits, trans_feat = model(points)
+        if model_type == "baseline":
+            # PointNet baseline expects (B, 3, N)
+            points = points.transpose(2, 1)
+            logits, trans_feat = model(points)
+        else:
+            # PointNet++ style modified model expects (B, N, 3)
+            logits = model(points)
+            trans_feat = None
+
         loss = criterion(logits, labels, trans_feat)
 
         total_loss += loss.item() * labels.size(0)
@@ -72,19 +74,27 @@ def evaluate(model, criterion, loader, device):
     }
 
 
-def train_one_epoch(model, criterion, optimizer, loader, device):
+def train_one_epoch(model, criterion, optimizer, loader, device, model_type):
     model.train()
     total_loss = 0.0
     total_correct = 0
     total_samples = 0
 
     for points, labels in loader:
-        points = points.to(device)            # (B, N, 3)
-        labels = labels.to(device)            # (B,)
-        points = points.transpose(2, 1)       # (B, 3, N)
+        points = points.to(device)
+        labels = labels.to(device)
 
         optimizer.zero_grad(set_to_none=True)
-        logits, trans_feat = model(points)
+
+        if model_type == "baseline":
+            # PointNet baseline expects (B, 3, N)
+            points = points.transpose(2, 1)
+            logits, trans_feat = model(points)
+        else:
+            # PointNet++ style modified model expects (B, N, 3)
+            logits = model(points)
+            trans_feat = None
+
         loss = criterion(logits, labels, trans_feat)
         loss.backward()
         optimizer.step()
@@ -106,15 +116,30 @@ def parse_args():
     parser.add_argument("--image_w", type=int, default=256)
     parser.add_argument("--num_points", type=int, default=1024)
     parser.add_argument("--batch_size", type=int, default=16)
-    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--epochs", type=int, default=50, help="Total number of epochs to train to")
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--weight_decay", type=float, default=1e-4)
     parser.add_argument("--val_ratio", type=float, default=0.2)
     parser.add_argument("--num_workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--model", type=str, default="baseline", choices=["baseline", "modified"])
     parser.add_argument("--feature_transform", action="store_true")
     parser.add_argument("--cpu", action="store_true")
+    parser.add_argument("--resume", type=str, default=None, help="Path to checkpoint to resume from")
+    parser.add_argument("--save_every", type=int, default=0, help="Save epoch checkpoint every N epochs, 0 disables")
     return parser.parse_args()
+
+
+def build_model(args, device):
+    if args.model == "modified":
+        model = PointNet2Cls(num_classes=len(CLASS_NAMES))
+    else:
+        model = PointNetCls(
+            k=len(CLASS_NAMES),
+            feature_transform=args.feature_transform,
+            channel=3,
+        )
+    return model.to(device)
 
 
 def main():
@@ -164,8 +189,8 @@ def main():
         drop_last=False,
     )
 
-    model = PointNetCls(k=len(CLASS_NAMES), feature_transform=args.feature_transform, channel=3).to(device)
-    criterion = PointNetLoss(mat_diff_loss_scale=0.001)
+    model = build_model(args, device)
+    criterion = PointNetLoss(mat_diff_loss_scale=0.001).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=20, gamma=0.5)
 
@@ -173,13 +198,58 @@ def main():
     print(f"Train samples: {len(train_dataset)} | Val samples: {len(val_dataset)}")
     print(f"Trainable params: {count_parameters(model):,}")
 
+    start_epoch = 1
     best_val_acc = -1.0
     history = []
 
-    for epoch in range(1, args.epochs + 1):
+    # Resume support
+    if args.resume is not None:
+        ckpt_path = Path(args.resume)
+        if not ckpt_path.exists():
+            raise FileNotFoundError(f"Resume checkpoint not found: {ckpt_path}")
+
+        checkpoint = torch.load(ckpt_path, map_location=device)
+
+        old_args = checkpoint.get("args", {})
+        old_model_type = old_args.get("model", None)
+        if old_model_type is not None and old_model_type != args.model:
+            raise ValueError(
+                f"Checkpoint model type ({old_model_type}) does not match current --model ({args.model})"
+            )
+
+        model.load_state_dict(checkpoint["model_state_dict"])
+
+        if "optimizer_state_dict" in checkpoint:
+            optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+
+        if "scheduler_state_dict" in checkpoint:
+            scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+
+        start_epoch = checkpoint.get("epoch", 0) + 1
+        best_val_acc = checkpoint.get("best_val_acc", -1.0)
+        history = checkpoint.get("history", [])
+
+        print(f"Resumed from checkpoint: {ckpt_path}")
+        print(f"Starting from epoch: {start_epoch}")
+        print(f"Best val acc so far: {best_val_acc:.4f}")
+
+    # If resume checkpoint already reached or exceeded target epochs
+    if start_epoch > args.epochs:
+        print(f"Checkpoint is already at epoch {start_epoch - 1}, which is >= target epochs {args.epochs}.")
+        final_val = evaluate(model, criterion, val_loader, device, args.model)
+        print("Training skipped.")
+        print(json.dumps(final_val, indent=2))
+        return
+
+    for epoch in range(start_epoch, args.epochs + 1):
         start_t = time.time()
-        train_loss, train_acc = train_one_epoch(model, criterion, optimizer, train_loader, device)
-        val_metrics = evaluate(model, criterion, val_loader, device)
+
+        train_loss, train_acc = train_one_epoch(
+            model, criterion, optimizer, train_loader, device, args.model
+        )
+        val_metrics = evaluate(
+            model, criterion, val_loader, device, args.model
+        )
         scheduler.step()
 
         epoch_time = time.time() - start_t
@@ -201,24 +271,43 @@ def main():
             f"time={epoch_time:.2f}s"
         )
 
+        # Save latest checkpoint every epoch
+        last_ckpt = {
+            "epoch": epoch,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "scheduler_state_dict": scheduler.state_dict(),
+            "best_val_acc": best_val_acc,
+            "class_names": CLASS_NAMES,
+            "args": vars(args),
+            "history": history,
+        }
+        torch.save(last_ckpt, save_dir / "last_model.pth")
+
+        if args.save_every > 0 and epoch % args.save_every == 0:
+            torch.save(last_ckpt, save_dir / f"epoch_{epoch:03d}.pth")
+
+        # Save best checkpoint
         if val_metrics["acc"] > best_val_acc:
             best_val_acc = val_metrics["acc"]
-            ckpt = {
+            best_ckpt = {
                 "epoch": epoch,
                 "model_state_dict": model.state_dict(),
                 "optimizer_state_dict": optimizer.state_dict(),
+                "scheduler_state_dict": scheduler.state_dict(),
                 "best_val_acc": best_val_acc,
                 "class_names": CLASS_NAMES,
                 "args": vars(args),
                 "val_class_acc": val_metrics["class_acc"],
+                "history": history,
             }
-            torch.save(ckpt, save_dir / "best_model.pth")
+            torch.save(best_ckpt, save_dir / "best_model.pth")
             print(f"Saved best checkpoint to {save_dir / 'best_model.pth'}")
 
     with open(save_dir / "history.json", "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2)
 
-    final_val = evaluate(model, criterion, val_loader, device)
+    final_val = evaluate(model, criterion, val_loader, device, args.model)
     with open(save_dir / "final_val_metrics.json", "w", encoding="utf-8") as f:
         json.dump(final_val, f, indent=2)
 
