@@ -1,0 +1,230 @@
+import argparse
+import json
+import os
+import random
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from dataloader import HandGesturePointCloudDataset, CLASS_NAMES
+from model import PointNetCls, PointNetLoss
+
+
+def set_seed(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def count_parameters(model: torch.nn.Module) -> int:
+    return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+
+def accuracy_from_logits(logits: torch.Tensor, labels: torch.Tensor) -> float:
+    pred = logits.argmax(dim=1)
+    return (pred == labels).float().mean().item()
+
+
+@torch.no_grad()
+def evaluate(model, criterion, loader, device):
+    model.eval()
+    total_loss = 0.0
+    total_correct = 0
+    total_samples = 0
+
+    per_class_correct = torch.zeros(len(CLASS_NAMES), dtype=torch.long)
+    per_class_total = torch.zeros(len(CLASS_NAMES), dtype=torch.long)
+
+    for points, labels in loader:
+        points = points.to(device)            # (B, N, 3)
+        labels = labels.to(device)            # (B,)
+        points = points.transpose(2, 1)       # (B, 3, N)
+
+        logits, trans_feat = model(points)
+        loss = criterion(logits, labels, trans_feat)
+
+        total_loss += loss.item() * labels.size(0)
+        preds = logits.argmax(dim=1)
+        total_correct += (preds == labels).sum().item()
+        total_samples += labels.size(0)
+
+        for c in range(len(CLASS_NAMES)):
+            mask = labels == c
+            per_class_total[c] += mask.sum().cpu()
+            per_class_correct[c] += ((preds == labels) & mask).sum().cpu()
+
+    avg_loss = total_loss / max(total_samples, 1)
+    avg_acc = total_correct / max(total_samples, 1)
+
+    class_acc = {}
+    for i, name in enumerate(CLASS_NAMES):
+        denom = max(int(per_class_total[i].item()), 1)
+        class_acc[name] = float(per_class_correct[i].item()) / denom
+
+    return {
+        "loss": avg_loss,
+        "acc": avg_acc,
+        "class_acc": class_acc,
+    }
+
+
+def train_one_epoch(model, criterion, optimizer, loader, device):
+    model.train()
+    total_loss = 0.0
+    total_correct = 0
+    total_samples = 0
+
+    for points, labels in loader:
+        points = points.to(device)            # (B, N, 3)
+        labels = labels.to(device)            # (B,)
+        points = points.transpose(2, 1)       # (B, 3, N)
+
+        optimizer.zero_grad(set_to_none=True)
+        logits, trans_feat = model(points)
+        loss = criterion(logits, labels, trans_feat)
+        loss.backward()
+        optimizer.step()
+
+        total_loss += loss.item() * labels.size(0)
+        total_correct += (logits.argmax(dim=1) == labels).sum().item()
+        total_samples += labels.size(0)
+
+    avg_loss = total_loss / max(total_samples, 1)
+    avg_acc = total_correct / max(total_samples, 1)
+    return avg_loss, avg_acc
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root_dir", type=str, required=True, help="Dataset root directory")
+    parser.add_argument("--save_dir", type=str, default="runs/task1_pointnet")
+    parser.add_argument("--image_h", type=int, default=256)
+    parser.add_argument("--image_w", type=int, default=256)
+    parser.add_argument("--num_points", type=int, default=1024)
+    parser.add_argument("--batch_size", type=int, default=16)
+    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--weight_decay", type=float, default=1e-4)
+    parser.add_argument("--val_ratio", type=float, default=0.2)
+    parser.add_argument("--num_workers", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--feature_transform", action="store_true")
+    parser.add_argument("--cpu", action="store_true")
+    return parser.parse_args()
+
+
+def main():
+    args = parse_args()
+    set_seed(args.seed)
+
+    device = torch.device("cpu" if args.cpu or not torch.cuda.is_available() else "cuda")
+    save_dir = Path(args.save_dir)
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    with open(save_dir / "config.json", "w", encoding="utf-8") as f:
+        json.dump(vars(args), f, indent=2)
+
+    train_dataset = HandGesturePointCloudDataset(
+        root_dir=args.root_dir,
+        split="train",
+        val_ratio=args.val_ratio,
+        image_size=(args.image_w, args.image_h),
+        num_points=args.num_points,
+        seed=args.seed,
+        augment=True,
+    )
+    val_dataset = HandGesturePointCloudDataset(
+        root_dir=args.root_dir,
+        split="val",
+        val_ratio=args.val_ratio,
+        image_size=(args.image_w, args.image_h),
+        num_points=args.num_points,
+        seed=args.seed,
+        augment=False,
+    )
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        num_workers=args.num_workers,
+        pin_memory=(device.type == "cuda"),
+        drop_last=False,
+    )
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        num_workers=args.num_workers,
+        pin_memory=(device.type == "cuda"),
+        drop_last=False,
+    )
+
+    model = PointNetCls(k=len(CLASS_NAMES), feature_transform=args.feature_transform, channel=3).to(device)
+    criterion = PointNetLoss(mat_diff_loss_scale=0.001)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=20, gamma=0.5)
+
+    print(f"Using device: {device}")
+    print(f"Train samples: {len(train_dataset)} | Val samples: {len(val_dataset)}")
+    print(f"Trainable params: {count_parameters(model):,}")
+
+    best_val_acc = -1.0
+    history = []
+
+    for epoch in range(1, args.epochs + 1):
+        start_t = time.time()
+        train_loss, train_acc = train_one_epoch(model, criterion, optimizer, train_loader, device)
+        val_metrics = evaluate(model, criterion, val_loader, device)
+        scheduler.step()
+
+        epoch_time = time.time() - start_t
+        row = {
+            "epoch": epoch,
+            "train_loss": train_loss,
+            "train_acc": train_acc,
+            "val_loss": val_metrics["loss"],
+            "val_acc": val_metrics["acc"],
+            "epoch_time_sec": epoch_time,
+            "lr": optimizer.param_groups[0]["lr"],
+        }
+        history.append(row)
+
+        print(
+            f"Epoch [{epoch:03d}/{args.epochs:03d}] "
+            f"train_loss={train_loss:.4f} train_acc={train_acc:.4f} "
+            f"val_loss={val_metrics['loss']:.4f} val_acc={val_metrics['acc']:.4f} "
+            f"time={epoch_time:.2f}s"
+        )
+
+        if val_metrics["acc"] > best_val_acc:
+            best_val_acc = val_metrics["acc"]
+            ckpt = {
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "best_val_acc": best_val_acc,
+                "class_names": CLASS_NAMES,
+                "args": vars(args),
+                "val_class_acc": val_metrics["class_acc"],
+            }
+            torch.save(ckpt, save_dir / "best_model.pth")
+            print(f"Saved best checkpoint to {save_dir / 'best_model.pth'}")
+
+    with open(save_dir / "history.json", "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
+
+    final_val = evaluate(model, criterion, val_loader, device)
+    with open(save_dir / "final_val_metrics.json", "w", encoding="utf-8") as f:
+        json.dump(final_val, f, indent=2)
+
+    print("Training finished.")
+    print(json.dumps(final_val, indent=2))
+
+
+if __name__ == "__main__":
+    main()
