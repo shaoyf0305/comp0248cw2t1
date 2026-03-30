@@ -9,17 +9,6 @@
 ## Expected dataset layout
 This code assumes the same layout as the original coursework loader, except that Task 1 only uses `depth` images:
 
-```text
-root_dir/
-  .../
-    G01_call/
-      depth/
-        frame_0001.png
-        frame_0002.png
-    G02_dislike/
-      depth/
-        frame_0001.png
-```
 
 ## Train
 ```bash
@@ -72,16 +61,5 @@ python src/train.py \
 ## viualize and debug
 python src/visualize_dataloader_extraction.py --root_dir dataset --split val --random_n 10
 
-python src/visualize_misclassified.py --root_dir dataset --ckpt runs/task1_pointnet2/best_model.pth --model modified --split val --max_show 50 --save_dir runs/task1_pointnet2/mis_vis --no_show
+python src/visualize_misclassified.py --root_dir dataset --ckpt runs/task1_pointnet2/best_model.pth --model modified --split val --max_show 10 --save_dir runs/task1_pointnet2/mis_vis --no_show
 
-
-
-## two layer test
-python src/analyze_depth_two_layer_structure.py \
-  --root_dir dataset \
-  --save_details
-
-python src/visualize_depth_two_layer_results.py \
-  --analysis_json runs/depth_two_layer_analysis/per_sample_results.json \
-  --show_good 10 \
-  --show_bad 10
