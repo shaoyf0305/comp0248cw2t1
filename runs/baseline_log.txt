@@ -1,0 +1,108 @@
+(object) [yifashao@rachet comp0248cw2t1]$ python src/train.py \
+?   --root_dir dataset \
+?   --save_dir runs/task1_pointnet \
+?   --epochs 50 \
+?   --batch_size 64 \
+?   --num_points 4096 \
+?   --feature_transform
+[PointCloudDataset] Found 19813 depth images under dataset.
+[PointCloudDataset] Split='train', samples: 15850
+[PointCloudDataset] Found 19813 depth images under dataset.
+[PointCloudDataset] Split='val', samples: 3963
+Using device: cuda
+Train samples: 15850 | Val samples: 3963
+Trainable params: 3,463,763
+Epoch [001/050] train_loss=2.3141 train_acc=0.1290 val_loss=2.2079 val_acc=0.1448 time=35.19s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [002/050] train_loss=2.1570 train_acc=0.1568 val_loss=2.3780 val_acc=0.1289 time=35.23s
+Epoch [003/050] train_loss=2.0807 train_acc=0.1615 val_loss=2.1713 val_acc=0.1441 time=35.23s
+Epoch [004/050] train_loss=2.0174 train_acc=0.1837 val_loss=2.2828 val_acc=0.1438 time=35.23s
+Epoch [005/050] train_loss=1.9679 train_acc=0.2004 val_loss=1.9144 val_acc=0.2140 time=35.22s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [006/050] train_loss=1.9262 train_acc=0.2210 val_loss=2.0339 val_acc=0.1973 time=35.26s
+Epoch [007/050] train_loss=1.8800 train_acc=0.2309 val_loss=1.9264 val_acc=0.2125 time=35.15s
+Epoch [008/050] train_loss=1.8415 train_acc=0.2464 val_loss=2.0917 val_acc=0.1973 time=35.04s
+Epoch [009/050] train_loss=1.8041 train_acc=0.2638 val_loss=1.9309 val_acc=0.2221 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [010/050] train_loss=1.7787 train_acc=0.2739 val_loss=1.9874 val_acc=0.2099 time=35.05s
+Epoch [011/050] train_loss=1.7486 train_acc=0.2883 val_loss=2.0087 val_acc=0.2357 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [012/050] train_loss=1.7245 train_acc=0.2945 val_loss=1.9584 val_acc=0.2157 time=35.03s
+Epoch [013/050] train_loss=1.6992 train_acc=0.3035 val_loss=1.8602 val_acc=0.2475 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [014/050] train_loss=1.6580 train_acc=0.3193 val_loss=1.9576 val_acc=0.2513 time=35.13s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [015/050] train_loss=1.6354 train_acc=0.3261 val_loss=1.7063 val_acc=0.3154 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [016/050] train_loss=1.6056 train_acc=0.3436 val_loss=1.7818 val_acc=0.2897 time=35.04s
+Epoch [017/050] train_loss=1.5820 train_acc=0.3557 val_loss=1.6826 val_acc=0.3346 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [018/050] train_loss=1.5579 train_acc=0.3698 val_loss=1.6598 val_acc=0.3326 time=35.04s
+Epoch [019/050] train_loss=1.5280 train_acc=0.3929 val_loss=1.7646 val_acc=0.3041 time=35.03s
+Epoch [020/050] train_loss=1.4881 train_acc=0.4093 val_loss=1.7728 val_acc=0.3142 time=35.05s
+Epoch [021/050] train_loss=1.3533 train_acc=0.4635 val_loss=1.3709 val_acc=0.4537 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [022/050] train_loss=1.3139 train_acc=0.4783 val_loss=1.4058 val_acc=0.4461 time=35.05s
+Epoch [023/050] train_loss=1.2892 train_acc=0.4856 val_loss=1.3183 val_acc=0.4726 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [024/050] train_loss=1.2573 train_acc=0.5088 val_loss=1.3168 val_acc=0.4855 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [025/050] train_loss=1.2401 train_acc=0.5130 val_loss=1.3608 val_acc=0.4628 time=35.04s
+Epoch [026/050] train_loss=1.2034 train_acc=0.5261 val_loss=1.2581 val_acc=0.4994 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [027/050] train_loss=1.1787 train_acc=0.5372 val_loss=1.2785 val_acc=0.4976 time=35.04s
+Epoch [028/050] train_loss=1.1671 train_acc=0.5379 val_loss=1.3279 val_acc=0.4784 time=35.04s
+Epoch [029/050] train_loss=1.1475 train_acc=0.5536 val_loss=1.2309 val_acc=0.5150 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [030/050] train_loss=1.1202 train_acc=0.5574 val_loss=1.2347 val_acc=0.5168 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [031/050] train_loss=1.1127 train_acc=0.5620 val_loss=1.2199 val_acc=0.5130 time=35.04s
+Epoch [032/050] train_loss=1.0826 train_acc=0.5760 val_loss=1.1419 val_acc=0.5455 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [033/050] train_loss=1.0736 train_acc=0.5812 val_loss=1.1418 val_acc=0.5508 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [034/050] train_loss=1.0566 train_acc=0.5917 val_loss=1.1029 val_acc=0.5647 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [035/050] train_loss=1.0490 train_acc=0.5929 val_loss=1.2102 val_acc=0.5506 time=35.05s
+Epoch [036/050] train_loss=1.0210 train_acc=0.6039 val_loss=1.1060 val_acc=0.5728 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [037/050] train_loss=1.0125 train_acc=0.6049 val_loss=1.0198 val_acc=0.6053 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [038/050] train_loss=0.9964 train_acc=0.6136 val_loss=1.0688 val_acc=0.5887 time=35.05s
+Epoch [039/050] train_loss=0.9878 train_acc=0.6196 val_loss=1.0164 val_acc=0.6096 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [040/050] train_loss=0.9657 train_acc=0.6314 val_loss=1.0740 val_acc=0.5781 time=35.05s
+Epoch [041/050] train_loss=0.8788 train_acc=0.6590 val_loss=0.9450 val_acc=0.6321 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [042/050] train_loss=0.8466 train_acc=0.6762 val_loss=0.9314 val_acc=0.6437 time=35.06s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [043/050] train_loss=0.8391 train_acc=0.6726 val_loss=0.8864 val_acc=0.6593 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [044/050] train_loss=0.8123 train_acc=0.6864 val_loss=0.9037 val_acc=0.6631 time=35.05s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [045/050] train_loss=0.8069 train_acc=0.6916 val_loss=0.8862 val_acc=0.6556 time=35.06s
+Epoch [046/050] train_loss=0.8041 train_acc=0.6912 val_loss=0.9243 val_acc=0.6470 time=35.05s
+Epoch [047/050] train_loss=0.7920 train_acc=0.6987 val_loss=0.8522 val_acc=0.6720 time=35.06s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Epoch [048/050] train_loss=0.7879 train_acc=0.7001 val_loss=0.9060 val_acc=0.6566 time=35.05s
+Epoch [049/050] train_loss=0.7829 train_acc=0.7020 val_loss=0.8619 val_acc=0.6689 time=35.05s
+Epoch [050/050] train_loss=0.7641 train_acc=0.7103 val_loss=0.8125 val_acc=0.6927 time=35.04s
+Saved best checkpoint to runs/task1_pointnet/best_model.pth
+Training finished.
+{
+  "loss": 0.819852053953667,
+  "acc": 0.6843300529901589,
+  "class_acc": {
+    "call": 0.7623762376237624,
+    "dislike": 0.8457300275482094,
+    "like": 0.8624078624078624,
+    "ok": 0.7887700534759359,
+    "one": 0.7727272727272727,
+    "palm": 0.6921241050119332,
+    "peace": 0.5975,
+    "rock": 0.4212962962962963,
+    "stop": 0.5597826086956522,
+    "three": 0.57
+  },
+  "num_samples": 3963
+}

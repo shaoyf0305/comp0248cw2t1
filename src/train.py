@@ -71,6 +71,7 @@ def evaluate(model, criterion, loader, device, model_type):
         "loss": avg_loss,
         "acc": avg_acc,
         "class_acc": class_acc,
+        "num_samples": total_samples,
     }
 
 
@@ -125,8 +126,20 @@ def parse_args():
     parser.add_argument("--model", type=str, default="baseline", choices=["baseline", "modified"])
     parser.add_argument("--feature_transform", action="store_true")
     parser.add_argument("--cpu", action="store_true")
-    parser.add_argument("--resume", type=str, default=None, help="Path to checkpoint to resume from")
+    parser.add_argument("--resume", type=str, default=None, help="Path to checkpoint to resume training from")
     parser.add_argument("--save_every", type=int, default=0, help="Save epoch checkpoint every N epochs, 0 disables")
+
+    # test / eval only
+    parser.add_argument("--test_only", action="store_true", help="Only run evaluation, do not train")
+    parser.add_argument("--ckpt", type=str, default=None, help="Checkpoint path for test_only mode")
+    parser.add_argument(
+        "--eval_split",
+        type=str,
+        default="val",
+        choices=["train", "val", "all"],
+        help="Dataset split to evaluate in test_only mode"
+    )
+
     return parser.parse_args()
 
 
@@ -142,6 +155,86 @@ def build_model(args, device):
     return model.to(device)
 
 
+def load_checkpoint_for_eval(model, ckpt_path, device, expected_model_type=None):
+    ckpt_path = Path(ckpt_path)
+    if not ckpt_path.exists():
+        raise FileNotFoundError(f"Checkpoint not found: {ckpt_path}")
+
+    checkpoint = torch.load(ckpt_path, map_location=device)
+
+    old_args = checkpoint.get("args", {})
+    old_model_type = old_args.get("model", None)
+
+    if expected_model_type is not None and old_model_type is not None and old_model_type != expected_model_type:
+        raise ValueError(
+            f"Checkpoint model type ({old_model_type}) does not match current --model ({expected_model_type})"
+        )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    return checkpoint
+
+
+def run_test_only(args, device):
+    print("Running in test_only mode...")
+
+    dataset = HandGesturePointCloudDataset(
+        root_dir=args.root_dir,
+        split=args.eval_split,
+        val_ratio=args.val_ratio,
+        image_size=(args.image_w, args.image_h),
+        num_points=args.num_points,
+        seed=args.seed,
+        augment=False,
+    )
+
+    loader = DataLoader(
+        dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        num_workers=args.num_workers,
+        pin_memory=(device.type == "cuda"),
+        drop_last=False,
+    )
+
+    model = build_model(args, device)
+    criterion = PointNetLoss(mat_diff_loss_scale=0.001).to(device)
+
+    ckpt_path = args.ckpt if args.ckpt is not None else args.resume
+    if ckpt_path is None:
+        raise ValueError("In --test_only mode, you must provide --ckpt (or --resume) to load a checkpoint.")
+
+    checkpoint = load_checkpoint_for_eval(
+        model=model,
+        ckpt_path=ckpt_path,
+        device=device,
+        expected_model_type=args.model,
+    )
+
+    print(f"Loaded checkpoint: {ckpt_path}")
+    print(f"Using device: {device}")
+    print(f"Eval split: {args.eval_split}")
+    print(f"Samples: {len(dataset)}")
+    print(f"Trainable params: {count_parameters(model):,}")
+
+    if "epoch" in checkpoint:
+        print(f"Checkpoint epoch: {checkpoint['epoch']}")
+    if "best_val_acc" in checkpoint:
+        print(f"Checkpoint best_val_acc: {checkpoint['best_val_acc']:.4f}")
+
+    metrics = evaluate(model, criterion, loader, device, args.model)
+
+    print("Evaluation finished.")
+    print(json.dumps(metrics, indent=2))
+
+    save_dir = Path(args.save_dir)
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    out_path = save_dir / f"test_metrics_{args.eval_split}.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+    print(f"Saved test metrics to: {out_path}")
+
+
 def main():
     args = parse_args()
     set_seed(args.seed)
@@ -152,6 +245,10 @@ def main():
 
     with open(save_dir / "config.json", "w", encoding="utf-8") as f:
         json.dump(vars(args), f, indent=2)
+
+    if args.test_only:
+        run_test_only(args, device)
+        return
 
     train_dataset = HandGesturePointCloudDataset(
         root_dir=args.root_dir,
@@ -271,23 +368,7 @@ def main():
             f"time={epoch_time:.2f}s"
         )
 
-        # Save latest checkpoint every epoch
-        last_ckpt = {
-            "epoch": epoch,
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-            "scheduler_state_dict": scheduler.state_dict(),
-            "best_val_acc": best_val_acc,
-            "class_names": CLASS_NAMES,
-            "args": vars(args),
-            "history": history,
-        }
-        torch.save(last_ckpt, save_dir / "last_model.pth")
-
-        if args.save_every > 0 and epoch % args.save_every == 0:
-            torch.save(last_ckpt, save_dir / f"epoch_{epoch:03d}.pth")
-
-        # Save best checkpoint
+        # Save best checkpoint first
         if val_metrics["acc"] > best_val_acc:
             best_val_acc = val_metrics["acc"]
             best_ckpt = {
@@ -303,6 +384,22 @@ def main():
             }
             torch.save(best_ckpt, save_dir / "best_model.pth")
             print(f"Saved best checkpoint to {save_dir / 'best_model.pth'}")
+
+        # Save latest checkpoint every epoch
+        last_ckpt = {
+            "epoch": epoch,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "scheduler_state_dict": scheduler.state_dict(),
+            "best_val_acc": best_val_acc,
+            "class_names": CLASS_NAMES,
+            "args": vars(args),
+            "history": history,
+        }
+        torch.save(last_ckpt, save_dir / "last_model.pth")
+
+        if args.save_every > 0 and epoch % args.save_every == 0:
+            torch.save(last_ckpt, save_dir / f"epoch_{epoch:03d}.pth")
 
     with open(save_dir / "history.json", "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2)

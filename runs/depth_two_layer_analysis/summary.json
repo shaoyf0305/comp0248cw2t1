@@ -1,0 +1,486 @@
+{
+  "root_dir": "dataset",
+  "num_samples": 19813,
+  "num_two_layer": 12373,
+  "two_layer_ratio": 0.6244889718871448,
+  "criteria": {
+    "min_valid_pixels": 500,
+    "min_main_ratio": 0.1,
+    "min_gap": 0.06,
+    "max_noise_ratio": 0.25
+  },
+  "per_class_summary": {
+    "call": {
+      "total": 1980,
+      "two_layer": 1159,
+      "two_layer_ratio": 0.5853535353535354
+    },
+    "dislike": {
+      "total": 1980,
+      "two_layer": 1222,
+      "two_layer_ratio": 0.6171717171717171
+    },
+    "like": {
+      "total": 1993,
+      "two_layer": 1258,
+      "two_layer_ratio": 0.6312092323130958
+    },
+    "ok": {
+      "total": 1980,
+      "two_layer": 1237,
+      "two_layer_ratio": 0.6247474747474747
+    },
+    "one": {
+      "total": 1980,
+      "two_layer": 1239,
+      "two_layer_ratio": 0.6257575757575757
+    },
+    "palm": {
+      "total": 1980,
+      "two_layer": 1302,
+      "two_layer_ratio": 0.6575757575757576
+    },
+    "peace": {
+      "total": 1980,
+      "two_layer": 1203,
+      "two_layer_ratio": 0.6075757575757575
+    },
+    "rock": {
+      "total": 1980,
+      "two_layer": 1203,
+      "two_layer_ratio": 0.6075757575757575
+    },
+    "stop": {
+      "total": 1980,
+      "two_layer": 1285,
+      "two_layer_ratio": 0.648989898989899
+    },
+    "three": {
+      "total": 1980,
+      "two_layer": 1265,
+      "two_layer_ratio": 0.6388888888888888
+    }
+  },
+  "top_bad_examples": [
+    {
+      "path": "dataset/25115816_Jin/G08_rock/clip04/depth/frame_015.png",
+      "class_name": "rock",
+      "reason": "gap_too_small",
+      "depth_gap": 0.006724745035171509,
+      "noise_ratio": 0.05399438302569847,
+      "hand_ratio": 0.6411305378334063,
+      "background_ratio": 0.3048750791408951,
+      "centers": [
+        0.15582634508609772,
+        0.2959401607513428,
+        0.3026649057865143
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G05_one/clip04/depth/frame_008.png",
+      "class_name": "one",
+      "reason": "gap_too_small",
+      "depth_gap": 0.006728470325469971,
+      "noise_ratio": 0.054004300794995436,
+      "hand_ratio": 0.6251954906816108,
+      "background_ratio": 0.3208002085233937,
+      "centers": [
+        0.14640523493289948,
+        0.29600462317466736,
+        0.30273309350013733
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G05_one/clip04/depth/frame_006.png",
+      "class_name": "one",
+      "reason": "gap_too_small",
+      "depth_gap": 0.006862938404083252,
+      "noise_ratio": 0.05387716463464395,
+      "hand_ratio": 0.6090355644779578,
+      "background_ratio": 0.3370872708873982,
+      "centers": [
+        0.14450286328792572,
+        0.2959538400173187,
+        0.302816778421402
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_007.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.0068672895431518555,
+      "noise_ratio": 0.02187828589348632,
+      "hand_ratio": 0.6671216956593924,
+      "background_ratio": 0.31100001844712133,
+      "centers": [
+        0.13226200640201569,
+        0.295901358127594,
+        0.30276864767074585
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_002.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.006902784109115601,
+      "noise_ratio": 0.03842689342076818,
+      "hand_ratio": 0.6863515168984651,
+      "background_ratio": 0.2752215896807667,
+      "centers": [
+        0.12812846899032593,
+        0.2957839369773865,
+        0.3026867210865021
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G07_peace/clip04/depth/frame_012.png",
+      "class_name": "peace",
+      "reason": "gap_too_small",
+      "depth_gap": 0.006946831941604614,
+      "noise_ratio": 0.0554218043400462,
+      "hand_ratio": 0.6053941503725152,
+      "background_ratio": 0.3391840452874386,
+      "centers": [
+        0.1589357554912567,
+        0.29613375663757324,
+        0.30308058857917786
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_010.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007280975580215454,
+      "noise_ratio": 0.018549403305907642,
+      "hand_ratio": 0.6733933733600178,
+      "background_ratio": 0.3080572233340746,
+      "centers": [
+        0.14305303990840912,
+        0.29595860838890076,
+        0.3032395839691162
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_011.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007292747497558594,
+      "noise_ratio": 0.023718794728330578,
+      "hand_ratio": 0.6706693681803818,
+      "background_ratio": 0.30561183709128764,
+      "centers": [
+        0.1503288447856903,
+        0.29583466053009033,
+        0.3031274080276489
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G02_dislike/clip04/depth/frame_002.png",
+      "class_name": "dislike",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007353007793426514,
+      "noise_ratio": 0.018921146625148825,
+      "hand_ratio": 0.6869127209451414,
+      "background_ratio": 0.2941661324297097,
+      "centers": [
+        0.13639695942401886,
+        0.2957063913345337,
+        0.3030593991279602
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G07_peace/clip04/depth/frame_006.png",
+      "class_name": "peace",
+      "reason": "gap_too_small",
+      "depth_gap": 0.00738978385925293,
+      "noise_ratio": 0.05727659851119852,
+      "hand_ratio": 0.6118226440854273,
+      "background_ratio": 0.33090075740337416,
+      "centers": [
+        0.15840178728103638,
+        0.2960869371891022,
+        0.3034767210483551
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G02_dislike/clip04/depth/frame_004.png",
+      "class_name": "dislike",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007422834634780884,
+      "noise_ratio": 0.02186554159405668,
+      "hand_ratio": 0.7072548839768871,
+      "background_ratio": 0.27087957442905625,
+      "centers": [
+        0.13764968514442444,
+        0.29570508003234863,
+        0.3031279146671295
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G02_dislike/clip04/depth/frame_001.png",
+      "class_name": "dislike",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007651299238204956,
+      "noise_ratio": 0.02112456715706931,
+      "hand_ratio": 0.7098807277257654,
+      "background_ratio": 0.26899470511716533,
+      "centers": [
+        0.13861538469791412,
+        0.295773983001709,
+        0.30342528223991394
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_013.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.007694214582443237,
+      "noise_ratio": 0.02031290840521265,
+      "hand_ratio": 0.6851125798140473,
+      "background_ratio": 0.29457451178074007,
+      "centers": [
+        0.14794552326202393,
+        0.29600590467453003,
+        0.30370011925697327
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G05_one/clip04/depth/frame_014.png",
+      "class_name": "one",
+      "reason": "gap_too_small",
+      "depth_gap": 0.0079365074634552,
+      "noise_ratio": 0.05650231500284299,
+      "hand_ratio": 0.593924132889286,
+      "background_ratio": 0.349573552107871,
+      "centers": [
+        0.15267735719680786,
+        0.2959558963775635,
+        0.3038924038410187
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G02_dislike/clip04/depth/frame_005.png",
+      "class_name": "dislike",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008079677820205688,
+      "noise_ratio": 0.02052925556267741,
+      "hand_ratio": 0.6971156487501144,
+      "background_ratio": 0.2823550956872081,
+      "centers": [
+        0.15052089095115662,
+        0.32355403900146484,
+        0.33163371682167053
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_004.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.00816914439201355,
+      "noise_ratio": 0.02276990987677028,
+      "hand_ratio": 0.6623321684752621,
+      "background_ratio": 0.31489792164796765,
+      "centers": [
+        0.15564465522766113,
+        0.34593909978866577,
+        0.3541082441806793
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G03_like/clip04/depth/frame_005.png",
+      "class_name": "like",
+      "reason": "gap_too_small",
+      "depth_gap": 0.00825810432434082,
+      "noise_ratio": 0.01462874030291836,
+      "hand_ratio": 0.7086996675286295,
+      "background_ratio": 0.27667159216845216,
+      "centers": [
+        0.14383047819137573,
+        0.29575785994529724,
+        0.30401596426963806
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_006.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.0085429847240448,
+      "noise_ratio": 0.02196606418295832,
+      "hand_ratio": 0.6470675027665068,
+      "background_ratio": 0.33096643305053486,
+      "centers": [
+        0.13602346181869507,
+        0.2959269881248474,
+        0.3044699728488922
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G03_like/clip04/depth/frame_008.png",
+      "class_name": "like",
+      "reason": "gap_too_small",
+      "depth_gap": 0.00854569673538208,
+      "noise_ratio": 0.019068338878935245,
+      "hand_ratio": 0.7171194559216059,
+      "background_ratio": 0.26381220519945886,
+      "centers": [
+        0.1408681720495224,
+        0.29579874873161316,
+        0.30434444546699524
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_001.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008556008338928223,
+      "noise_ratio": 0.03723902087832973,
+      "hand_ratio": 0.6861231101511879,
+      "background_ratio": 0.27663786897048237,
+      "centers": [
+        0.13012634217739105,
+        0.29575568437576294,
+        0.30431169271469116
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G01_call/clip04/depth/frame_007.png",
+      "class_name": "call",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008627712726593018,
+      "noise_ratio": 0.016363339590304414,
+      "hand_ratio": 0.6780992410022035,
+      "background_ratio": 0.305537419407492,
+      "centers": [
+        0.15167474746704102,
+        0.2957077622413635,
+        0.30433547496795654
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_003.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008684813976287842,
+      "noise_ratio": 0.037898192575489736,
+      "hand_ratio": 0.6740502904145171,
+      "background_ratio": 0.28805151700999315,
+      "centers": [
+        0.13061381876468658,
+        0.2960563898086548,
+        0.3047412037849426
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G04_ok/clip04/depth/frame_015.png",
+      "class_name": "ok",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008754551410675049,
+      "noise_ratio": 0.016079204972643018,
+      "hand_ratio": 0.6662820560538951,
+      "background_ratio": 0.31763873897346184,
+      "centers": [
+        0.15034495294094086,
+        0.2959333062171936,
+        0.30468785762786865
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G01_call/clip04/depth/frame_013.png",
+      "class_name": "call",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008849114179611206,
+      "noise_ratio": 0.024142011834319528,
+      "hand_ratio": 0.6689940828402366,
+      "background_ratio": 0.3068639053254438,
+      "centers": [
+        0.14516852796077728,
+        0.29545027017593384,
+        0.30429938435554504
+      ]
+    },
+    {
+      "path": "dataset/25081046_Zhang/G07_peace/clip01/depth/frame_001.png",
+      "class_name": "peace",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008945971727371216,
+      "noise_ratio": 0.05912123677786819,
+      "hand_ratio": 0.5738812042310821,
+      "background_ratio": 0.36699755899104963,
+      "centers": [
+        0.16191880404949188,
+        0.2947787642478943,
+        0.3037247359752655
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G01_call/clip04/depth/frame_011.png",
+      "class_name": "call",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008962184190750122,
+      "noise_ratio": 0.02142555374494538,
+      "hand_ratio": 0.6547367573983544,
+      "background_ratio": 0.3238376888567003,
+      "centers": [
+        0.14934365451335907,
+        0.2954947054386139,
+        0.304456889629364
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G03_like/clip04/depth/frame_004.png",
+      "class_name": "like",
+      "reason": "gap_too_small",
+      "depth_gap": 0.008977442979812622,
+      "noise_ratio": 0.017824717435612376,
+      "hand_ratio": 0.715082453214749,
+      "background_ratio": 0.2670928293496387,
+      "centers": [
+        0.14038972556591034,
+        0.29570436477661133,
+        0.30468180775642395
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G03_like/clip04/depth/frame_001.png",
+      "class_name": "like",
+      "reason": "gap_too_small",
+      "depth_gap": 0.009014546871185303,
+      "noise_ratio": 0.01904343367758002,
+      "hand_ratio": 0.7096059474108255,
+      "background_ratio": 0.2713506189115945,
+      "centers": [
+        0.14734919369220734,
+        0.2959188222885132,
+        0.3049333691596985
+      ]
+    },
+    {
+      "path": "dataset/25081046_Zhang/G09_stop/clip01/depth/frame_003.png",
+      "class_name": "stop",
+      "reason": "gap_too_small",
+      "depth_gap": 0.009042173624038696,
+      "noise_ratio": 0.06790323102299557,
+      "hand_ratio": 0.5648953717778712,
+      "background_ratio": 0.3672013971991332,
+      "centers": [
+        0.16174720227718353,
+        0.29463598132133484,
+        0.30367815494537354
+      ]
+    },
+    {
+      "path": "dataset/25115816_Jin/G01_call/clip04/depth/frame_012.png",
+      "class_name": "call",
+      "reason": "gap_too_small",
+      "depth_gap": 0.009122401475906372,
+      "noise_ratio": 0.02230734117927243,
+      "hand_ratio": 0.6616587611884017,
+      "background_ratio": 0.3160338976323258,
+      "centers": [
+        0.14691230654716492,
+        0.29543405771255493,
+        0.3045564591884613
+      ]
+    }
+  ]
+}

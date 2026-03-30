@@ -27,19 +27,9 @@ python src/train.py \
   --root_dir dataset \
   --save_dir runs/task1_pointnet \
   --epochs 50 \
-  --batch_size 16 \
-  --num_points 1024 \
+  --batch_size 64 \
+  --num_points 4096 \
   --feature_transform
-```
-
-```bash
-python src/train.py \
-  --root_dir dataset \
-  --save_dir runs/task1_pointnet2 \
-  --epochs 50 \
-  --batch_size 16 \
-  --num_points 1024 \
-  --model modified
 ```
 
 ```bash
@@ -51,14 +41,26 @@ python src/train.py \
   --num_points 1024 \
   --model modified \
   --resume runs/task1_pointnet2/last_model.pth
+```
+
+```bash
+python src/train.py \
+  --root_dir dataset \
+  --save_dir runs/task1_pointnet2 \
+  --epochs 50 \
+  --batch_size 64 \
+  --num_points 4096 \
+  --model modified 
   ```
   
 ## Evaluate
 ```bash
-python src/test.py \
+python src/train.py \
   --root_dir dataset \
-  --checkpoint runs/task1_pointnet/best_model.pth \
-  --split val
+  --model modified \
+  --test_only \
+  --ckpt runs/task1_pointnet2/best_model.pth \
+  --eval_split val
 ```
 
 ## Notes
@@ -67,9 +69,19 @@ python src/test.py \
 - If your depth PNG is metric 16-bit depth, update the normalization rule in `load_depth()`.
 
 
-python src/visualize_task1.py \
-  --mode samples \
+## viualize and debug
+python src/visualize_dataloader_extraction.py --root_dir dataset --split val --random_n 10
+
+python src/visualize_misclassified.py --root_dir dataset --ckpt runs/task1_pointnet2/best_model.pth --model modified --split val --max_show 50 --save_dir runs/task1_pointnet2/mis_vis --no_show
+
+
+
+## two layer test
+python src/analyze_depth_two_layer_structure.py \
   --root_dir dataset \
-  --split val \
-  --per_class \
-  --output_dir outputs
+  --save_details
+
+python src/visualize_depth_two_layer_results.py \
+  --analysis_json runs/depth_two_layer_analysis/per_sample_results.json \
+  --show_good 10 \
+  --show_bad 10

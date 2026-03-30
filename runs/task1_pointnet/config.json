@@ -1,0 +1,22 @@
+{
+  "root_dir": "dataset",
+  "save_dir": "runs/task1_pointnet",
+  "image_h": 256,
+  "image_w": 256,
+  "num_points": 4096,
+  "batch_size": 64,
+  "epochs": 50,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "val_ratio": 0.2,
+  "num_workers": 4,
+  "seed": 42,
+  "model": "baseline",
+  "feature_transform": true,
+  "cpu": false,
+  "resume": null,
+  "save_every": 0,
+  "test_only": false,
+  "ckpt": null,
+  "eval_split": "val"
+}
